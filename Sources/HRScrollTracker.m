@@ -3,6 +3,7 @@
 #import <objc/runtime.h>
 #import "HideReadSettingsViewController.h"
 #import "HideReadStore.h"
+#import "HROwnPosts.h"
 #import "HRResponseProcessor.h"
 #import "HRScreenTracker.h"
 #import "HRShared.h"
@@ -711,4 +712,95 @@ NSUInteger HRScrollTrackerScrolledPastCount(void) {
 
 void HRScrollTrackerScreenChanged(void) {
   gLastSearch = 0;
+}
+
+#pragma mark - The Hide button
+
+// The feed's own pull to refresh, started as if you'd pulled it: the list at its
+// top with the spinner showing, and the refresh control's action sent, so the
+// feed loads again from its first page (without the read posts). NO if the list
+// has no refresh control.
+static BOOL HRRefreshFeed(UIScrollView *list) {
+  UIRefreshControl *control = list.refreshControl;
+  Class refreshClass = NSClassFromString(@"UIRefreshControl");
+  if (!control)
+    for (UIView *view in list.subviews)
+      if (refreshClass && [view isKindOfClass:refreshClass]) {
+        control = (UIRefreshControl *)view;
+        break;
+      }
+  if (!control || !control.enabled) return NO;
+  HRForgetPositions();
+  if (control.isRefreshing) return YES;
+  CGFloat top = -list.adjustedContentInset.top;
+  [list setContentOffset:CGPointMake(list.contentOffset.x, top) animated:NO];
+  [control beginRefreshing];
+  [list setContentOffset:CGPointMake(list.contentOffset.x, top - control.bounds.size.height) animated:YES];
+  [control sendActionsForControlEvents:UIControlEventValueChanged];
+  // If the feed doesn't start loading on its refresh control's action (it may
+  // only go by how far it's pulled), nothing would stop the spinner: after 10
+  // seconds it's stopped here, and the log says whether the feed loaded.
+  __weak UIRefreshControl *weakControl = control;
+  NSUInteger seenBefore = HRFeedPostsSeenCount();
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(10 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    UIRefreshControl *strongControl = weakControl;
+    BOOL loaded = HRFeedPostsSeenCount() > seenBefore;
+    BOOL spinning = strongControl.isRefreshing;
+    if (spinning) [strongControl endRefreshing];
+    HRLog(@"[hide] the feed %@%@", loaded ? @"loaded again" : @"didn't load again",
+          spinning ? @"; its spinner was still turning after 10 seconds, so it was stopped" : @"");
+    if (!loaded) HRShowToast(@"Pull down to reload the feed");
+  });
+  return YES;
+}
+
+void HRScrollTrackerHidePostsInView(void) {
+  UIScrollView *list = HRCurrentList(YES);
+  if (!list) {
+    HRLog(@"[hide] Hide tapped with no feed on screen: nothing to hide");
+    HRShowToast(@"No posts on screen to hide");
+    return;
+  }
+  CGFloat offset = list.contentOffset.y;
+  UIEdgeInsets inset = list.adjustedContentInset;
+  CGFloat top = offset + inset.top;  // what's on screen, between the bars
+  CGFloat bottom = offset + list.bounds.size.height - inset.bottom;
+  HideReadStore *store = HideReadStore.sharedStore;
+  NSUInteger newlyRead = 0, alreadyRead = 0, yours = 0, unmatched = 0;
+  for (UIView *cell in HRCellsTopFirst(list)) {
+    if (cell.hidden || cell.bounds.size.height < 1) continue;
+    CGRect frame = cell.frame;
+    CGFloat shown = MIN(CGRectGetMaxY(frame), bottom) - MAX(CGRectGetMinY(frame), top);
+    if (shown < MIN(10, frame.size.height * 0.5)) continue;  // not on screen, or only its edge
+    NSString *postID = HRPostIDForCell(cell);
+    if (!postID) {
+      if (frame.size.height >= 40) unmatched++;
+      continue;
+    }
+    if (HRIsOwnPost(postID)) {
+      yours++;
+    } else if ([store markPostID:postID]) {
+      newlyRead++;
+      HRLog(@"[read] %@ hidden with the Hide button", HRDescribePost(postID));
+    } else {
+      alreadyRead++;
+    }
+  }
+  NSUInteger hidden = newlyRead + alreadyRead;
+  BOOL refreshed = HRRefreshFeed(list);
+  HRLog(@"[hide] Hide tapped: %lu posts on screen hidden (%lu read already)%@%@; %@", (unsigned long)hidden,
+        (unsigned long)alreadyRead,
+        yours ? [NSString stringWithFormat:@", %lu of yours left", (unsigned long)yours] : @"",
+        unmatched ? [NSString stringWithFormat:@", %lu cards not matched to a post", (unsigned long)unmatched] : @"",
+        refreshed ? @"the feed reloads without read posts"
+                  : [NSString stringWithFormat:@"the feed has no refresh control (%@), so it wasn't reloaded",
+                                               NSStringFromClass(list.class)]);
+  NSString *count =
+      hidden == 1 ? @"1 post hidden" : [NSString stringWithFormat:@"%lu posts hidden", (unsigned long)hidden];
+  if (!hidden)
+    HRShowToast(@"No posts to hide on screen");
+  else if (!HRPref(HRPrefEnabled))
+    HRShowToast([count stringByAppendingString:@" (Hide Read Posts is off)"]);
+  else
+    HRShowToast(refreshed ? count : [count stringByAppendingString:@". Pull down to reload the feed."]);
 }

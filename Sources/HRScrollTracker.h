@@ -29,4 +29,10 @@ void HRScrollTrackerPostHidden(void);
 /// them. Main thread.
 NSUInteger HRScrollTrackerScrolledPastCount(void);
 
+/// Hide in the tab bar was tapped: every post with its card on screen in the feed
+/// counts as read (never your own), and the feed reloads at once, as a pull to
+/// refresh does, so it comes back without any read post. A faint note says how
+/// many were hidden. Main thread.
+void HRScrollTrackerHidePostsInView(void);
+
 NS_ASSUME_NONNULL_END

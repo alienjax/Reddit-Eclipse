@@ -205,10 +205,10 @@ static NSArray<NSDictionary *> *HRSettingsSections(void) {
         @{@"title" : @"Hide Button in Tab Bar", @"pref" : HRPrefHideButton, @"kind" : @(HRRowKindSwitch)},
         @{@"title" : @"“Posts Hidden” Note", @"pref" : HRPrefHiddenNote, @"kind" : @(HRRowKindSwitch)},
       ],
-      @"footer" : @"Read posts are left out whenever a feed loads, but never your own. Tap Hide to hide all your read "
-                  @"posts on your Reddit account; touch and hold it for these settings. With the "
-                  @"button off, double-tap with two fingers instead. The note shows how many posts "
-                  @"you scrolled past were hidden.",
+      @"footer" : @"Read posts are left out whenever a feed loads, but never your own. Tap Hide to hide the posts on "
+                  @"screen and reload the feed without your read posts; touch and hold it for these "
+                  @"settings. With the button off, double-tap with two fingers instead. The note shows "
+                  @"how many posts you scrolled past were hidden.",
     },
     @{
       @"header" : @"Reddit Account",
@@ -899,8 +899,8 @@ void HRShowFirstLaunchHintIfNeeded(void) {
                    if (HRPref(HRPrefHintShown) || !HRActiveScene()) return;
                    [NSUserDefaults.standardUserDefaults setBool:YES forKey:HRPrefHintShown];
                    HRShowBanner(HRHideButtonIsInTabBar()
-                                    ? @"Jax Reddit Eclipse is on. Tap Hide in the tab bar to hide your read "
-                                      @"posts on your account, or touch and hold it for the settings."
+                                    ? @"Jax Reddit Eclipse is on. Tap Hide in the tab bar to hide the posts "
+                                      @"on screen, or touch and hold it for the settings."
                                     : @"Jax Reddit Eclipse is on. Double-tap with two fingers to open its "
                                       @"settings.",
                                 5);

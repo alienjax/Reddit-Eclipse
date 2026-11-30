@@ -5,7 +5,7 @@ A jailbreak tweak for the official Reddit app (`com.reddit.Reddit`) that hides p
 - A post you open counts as read. The next time a feed loads (pull to refresh, switch feeds, or scroll to load more), it's gone.
 - Works in Home, Popular, subreddits and custom feeds. Search results and user profiles are optional. It never touches your Saved, History, Hidden or voted lists, or the post page itself.
 - Optional Apollo-style mode: a post that stays on screen in the feed for a few seconds also counts as read.
-- **Tap Hide in the tab bar to hide all your read posts on your Reddit account; touch and hold it for the settings.** With the button off, a two-finger double tap anywhere in Reddit opens the settings instead. A one-time banner says so after the first launch. Settings open in Jax Reddit Eclipse's own window, so they don't depend on how Reddit arranges its screens.
+- **Tap Hide in the tab bar to hide the posts on screen and reload the feed without your read posts; touch and hold it for the settings.** With the button off, a two-finger double tap anywhere in Reddit opens the settings instead. A one-time banner says so after the first launch. Settings open in Jax Reddit Eclipse's own window, so they don't depend on how Reddit arranges its screens.
 
 ## Build
 
@@ -33,7 +33,7 @@ Before publishing, change the `Maintainer` and `Author` fields in `control`.
 
 ## Install
 
-- **Download the release:** take the `.deb` from [github.com/alienjax/Reddit-Eclipse/releases/tag/v0.0.34b](https://github.com/alienjax/Reddit-Eclipse/releases/tag/v0.0.34b): the file ending in `_iphoneos-arm64.deb` for rootless jailbreaks (Dopamine, palera1n rootless), or `_iphoneos-arm.deb` for rootful ones (unc0ver, checkra1n, palera1n rootful). Download it on the phone, open it in Filza (tap Share on the downloaded file, then Filza), and tap Install. Then quit Reddit from the app switcher and reopen it.
+- **Download the release:** take the `.deb` from [github.com/alienjax/Reddit-Eclipse/releases/tag/v0.0.35b](https://github.com/alienjax/Reddit-Eclipse/releases/tag/v0.0.35b): the file ending in `_iphoneos-arm64.deb` for rootless jailbreaks (Dopamine, palera1n rootless), or `_iphoneos-arm.deb` for rootful ones (unc0ver, checkra1n, palera1n rootful). Download it on the phone, open it in Filza (tap Share on the downloaded file, then Filza), and tap Install. Then quit Reddit from the app switcher and reopen it.
 - **From the phone:** copy the `.deb` over (AirDrop, then Save to Files), open it with Sileo, Zebra or Filza, and tap Install. Then quit Reddit from the app switcher and reopen it.
 - **Over SSH:** with OpenSSH installed on the phone and both devices on the same Wi-Fi, run `make do THEOS_DEVICE_IP=<phone's IP>`. That builds, installs and relaunches Reddit in one step.
 
@@ -46,11 +46,11 @@ If Reddit shows no sign of the tweak (no Hide tab, and the two-finger double tap
 | Setting | Default | What it does |
 |---|---|---|
 | Hide Read Posts | On | Master switch. Read tracking continues while it's off. |
-| Hide Button in Tab Bar | On | Shows a Hide button in Reddit's tab bar, between Inbox and You. A tap hides all your read posts on your Reddit account; touch and hold it for these settings. With it off, a two-finger double tap anywhere opens them. |
+| Hide Button in Tab Bar | On | Shows a Hide button in Reddit's tab bar, between Inbox and You. A tap hides the posts on screen and reloads the feed without your read posts; touch and hold it for these settings. With it off, a two-finger double tap anywhere opens them. |
 | “Posts Hidden” Note | On | Now and then, once you stop scrolling, a faint note fades in at the top to say how many posts you've scrolled past were hidden. |
 | Hide on Reddit Account | On | Posts counted as read are also hidden on your Reddit account, as "Hide post" in a post's ⋯ menu does. See below. |
 | Hidden on Your Account | | How many posts Jax Reddit Eclipse has hidden on your account, and what it's doing now: posts waiting, waiting for the app's sign-in, a problem Reddit reported, and whether Reddit confirmed it. |
-| Hide All Read Posts Now | | Hides every post in your read history that isn't hidden on your account yet, even with the switch off. Shows progress, and can be stopped. When it's done, a note says how many were hidden and whether Reddit confirms it. A tap on Hide in the tab bar does the same without asking first. |
+| Hide All Read Posts Now | | Hides every post in your read history that isn't hidden on your account yet, even with the switch off. Shows progress, and can be stopped. When it's done, a note says how many were hidden and whether Reddit confirms it. |
 | Since Reddit Opened | | Posts seen in feeds, counted as read, and how many of those you scrolled past, since Reddit was last opened. |
 | You Open It | On | Opening a post counts it as read: its page, or its video, images or link full screen after you tap it. |
 | You Scroll Past It | On | A post that has been on screen and then scrolled up out of view counts as read. It stays in the list you're scrolling until the feed reloads. |
@@ -94,7 +94,7 @@ Every other comment load counts as a preload. Preloads count as read only when "
 
 The tweak still leaves read posts out of the feeds itself too. That covers posts still waiting to be sent, and any Reddit wouldn't take.
 
-**The Hide button.** It sits in Reddit's tab bar, between Inbox and You. A tap hides every read post on your Reddit account, as "Hide All Read Posts Now" does (above), with a faint note when it starts and a note when it's done that says whether Reddit confirms it. Touching and holding it (0.45 seconds) opens Jax Reddit Eclipse's settings. The hold cancels the button's touch, so it's never also a tap, and other long presses on the way (Reddit's own, iOS's large-content viewer) wait for it. While the button is in the tab bar, the two-finger double tap doesn't even begin. With the button off, or with too many tabs in Reddit for it, the double tap opens the settings instead. The icon is the SF Symbol `eye.slash`. The code is in `HRHideButton.m`.
+**The Hide button.** It sits in Reddit's tab bar, between Inbox and You. A tap hides the posts on screen: every post whose card is at least partly on screen counts as read (never one of yours), and a faint note says how many. Then the feed reloads, as when you pull it down, so it starts again at the top without any read post. If it hasn't reloaded after 10 seconds, its spinner is stopped and the note says to pull it down. To send all your read posts to your Reddit account at once, use "Hide All Read Posts Now" (above). Touching and holding the button (0.45 seconds) opens Jax Reddit Eclipse's settings. The hold cancels the button's touch, so it's never also a tap, and other long presses on the way (Reddit's own, iOS's large-content viewer) wait for it. While the button is in the tab bar, the two-finger double tap doesn't even begin. With the button off, or with too many tabs in Reddit for it, the double tap opens the settings instead. The icon is the SF Symbol `eye.slash`. The code is in `HRHideButton.m`.
 
 **How the button goes in.** `HRHideButton.m` works like this:
 
@@ -129,14 +129,14 @@ The tweak still leaves read posts out of the feeds itself too. That covers posts
 | Prefix | Meaning |
 |---|---|
 | `[feed]` | A feed response: how many recognised posts it held, how many were hidden, and how many posts Reddit marks as hidden were taken out. |
-| `[read]` | A post was marked as read, and why: post page loaded, more comments than a preload, post screen just opened, its card was tapped and its content came up, or stayed on screen. |
+| `[read]` | A post was marked as read, and why: post page loaded, more comments than a preload, post screen just opened, its card was tapped and its content came up, stayed on screen, or hidden with the Hide button. |
 | `[tap]` | A post card in the feed was tapped (with "You Open It" on). A `[read] … opened (its card was tapped, then … came up)` line follows if its content came up. |
 | `[skip]` | A comment preload or post page load that wasn't counted. |
 | `[vars]` | How Reddit asked for a post's page or comments, with IDs blanked out. Logged once per distinct request shape. |
 | `[screen]` | A screen appeared. `<- post screen` means it matched the post-screen patterns; `<- a post's video, images or link` means it counts as a post's content after a tap on its card. |
 | `[api]` | The first response of each kind: read by Jax Reddit Eclipse, `passed through` untouched, or `streamed` (can't be read). |
 | `[account]` | Hiding on your Reddit account: when the app's sign-in was picked up, each batch sent, how many are waiting, and why Reddit turned one down or it's waiting (for the sign-in, or a pause). Whether Reddit lists a hidden post as hidden when checked. "Hide All Read Posts Now" starting (with the newest post in it), stopping and finishing, and each note it put up. Sending in the background after Reddit left the screen. Never the sign-in itself. |
-| `[hide]` | The Hide button: when it was added, with Reddit's names for its tabs, and which slot it shows in. Each tap, and how it arrived, and each time it was held down. What a tap on Hide was headed for, if not Hide, and any tab change that was ignored or redirected. Reddit views shifted onto their tabs. Also why Hide stays at the end of the tab bar, or was turned off, if that happens. |
+| `[hide]` | The Hide button: when it was added, with Reddit's names for its tabs, and which slot it shows in. Each tap, how it arrived, how many posts on screen it hid and whether the feed loaded again, and each time it was held down. What a tap on Hide was headed for, if not Hide, and any tab change that was ignored or redirected. Reddit views shifted onto their tabs. Also why Hide stays at the end of the tab bar, or was turned off, if that happens. |
 | `[tabbar]` | Once per launch, about 1.5 seconds after the Hide button goes in: each tab (name, title, image, its button and what's in it), then the other views in and beside the tab bar, with where they are on screen. Then the gesture recognizers on the tab bar and the views above it, and which of the methods Jax Reddit Eclipse wraps the classes had of their own. |
 | `[scroll]` | The scroll tracker. When it picks up a list: the list's position, insets and size, then its first six cards, each matched to a post or shown with its label or texts. While you scroll: a summary every 1,500 points (cards on screen, matched, counted so far). A list that could be the feed but matched nothing is shown with its cards, at most once a minute. A post counted this way shows as `[read] … scrolled past`. |
 
@@ -152,7 +152,7 @@ Jax Reddit Eclipse is built to stay out of other tweaks' way:
   - The delegate's `-tabBarController:shouldSelectViewController:`.
   - `-hitTest:withEvent:` on Reddit's main window class, which only changes anything for touches on the tab bar.
 
-  Each calls the original otherwise. There are no touch, shake or window hooks, and nothing in Reddit's feed is changed on screen. The scroll tracker adds one gesture recognizer to Reddit's main window that never recognizes anything (it doesn't delay or cancel touches either): it only notes which post card a tap lands on.
+  Each calls the original otherwise. There are no touch, shake or window hooks, and nothing in Reddit's feed is changed on screen, except that a tap on Hide reloads the feed as pulling it down does. The scroll tracker adds one gesture recognizer to Reddit's main window that never recognizes anything (it doesn't delay or cancel touches either): it only notes which post card a tap lands on.
 - **Its own requests, separately.** Hiding posts on your account sends Reddit's `POST /api/hide` from a URL session of its own, with the app's sign-in. Nothing of Reddit's is changed to do it, and the app's own requests go out exactly as before.
 - **Only the responses it needs.** Feeds, post pages and comment loads are read. Telemetry, config and account calls, and anything unnamed, go to the app and other tweaks with their original completion handler. A response is re-encoded only when Jax Reddit Eclipse actually hides a post in it.
 - **No takeover of the key window.** Settings open in a window just above Reddit's own (`UIWindowLevelNormal + 1`) that never becomes key. Reddit's and other tweaks' screens keep presenting where they did, and touches outside the sheet pass through.

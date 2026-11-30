@@ -18,7 +18,7 @@ NSString *const HRPrefDiagnostics = @"HRDiagnostics";
 NSString *const HRPrefHintShown = @"HRHintShown2";
 NSString *const HRPrefReadHintShown = @"HRReadHintShown";
 
-NSString *const HRTweakVersion = @"0.0.34b";
+NSString *const HRTweakVersion = @"0.0.35b";
 
 static const NSUInteger kHRMaxLogLines = 400;
 

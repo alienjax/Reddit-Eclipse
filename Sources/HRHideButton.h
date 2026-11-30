@@ -1,7 +1,8 @@
 #import <UIKit/UIKit.h>
 
-// Jax Reddit Eclipse's Hide button in Reddit's tab bar: a tap hides every read post
-// on your Reddit account, and touching and holding it opens the settings.
+// Jax Reddit Eclipse's Hide button in Reddit's tab bar: a tap hides the posts on
+// screen and reloads the feed without any read post, and touching and holding
+// it opens the settings.
 
 NS_ASSUME_NONNULL_BEGIN
 

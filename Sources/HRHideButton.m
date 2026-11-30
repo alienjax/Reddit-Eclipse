@@ -1,14 +1,14 @@
 #import "HRHideButton.h"
 #import <objc/runtime.h>
-#import "HRAccountHider.h"
 #import "HideReadSettingsViewController.h"
 #import "HideReadStore.h"
 #import "HRScrollTracker.h"
 #import "HRShared.h"
 
 // The Hide button: an extra item in Reddit's tab bar, between Inbox and You. A tap
-// hides every read post on your Reddit account ("Hide All Read Posts Now", see
-// HRAccountHider); touching and holding it opens Jax Reddit Eclipse's settings.
+// hides the posts on screen in the feed (they count as read) and reloads the
+// feed without any read post (see HRScrollTrackerHidePostsInView); touching and
+// holding it opens Jax Reddit Eclipse's settings.
 //
 // How it stays out of Reddit's way:
 //  - It goes in as soon as Reddit's tab bar is on screen, on the main queue's
@@ -979,7 +979,7 @@ static void HRHideTapped(NSString *via) {
   if (now - last < 1.0 || now - gHeldTime < 2.0) return;
   last = now;
   HRLog(@"[hide] Hide tapped (through %@)", via);
-  HRAccountHiderHideAllRead(YES);
+  HRScrollTrackerHidePostsInView();
 }
 
 BOOL HRHideButtonIsInTabBar(void) {
